@@ -1,0 +1,37 @@
+name: Ish Bot
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests
+      - name: Test - Telegramga ulanish
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+        run: |
+          python -c "import os, requests; token=os.environ.get('BOT_TOKEN',''); chat=os.environ.get('CHAT_ID',''); print('TOKEN bormi:', bool(token)); print('CHAT_ID:', chat); r=requests.post(f'https://api.telegram.org/bot{token}/sendMessage', json={'chat_id': chat, 'text': '✅ GitHub test - bot ulandi!'}); print('Telegram:', r.status_code, r.text[:300])"
+      - name: Vakansiyalarni tekshir
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+        run: python ish_bot.py
+      - name: Saqla
+        run: |
+          git config user.name "bot"
+          git config user.email "bot@bot.com"
+          git add yuborilgan.json  true
+          git commit -m "update"  true
+          git push || true
